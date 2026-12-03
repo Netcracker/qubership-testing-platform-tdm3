@@ -24,6 +24,10 @@ on:
     branches: [main]
     types:
       [opened, reopened, synchronize]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - ".github/**"
 
 permissions:
   contents: read
