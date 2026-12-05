@@ -144,7 +144,7 @@ jobs:
         github.event_name == 'pull_request' ||
         (github.event_name == 'push' && github.ref == 'refs/heads/main')
       )
-    uses: netcracker/qubership-testing-platform-helm-hook-helper/.github/workflows/deploy-run-tests.yaml@test
+    uses: netcracker/qubership-testing-platform-helm-hook-helper/.github/workflows/deploy-run-tests.yaml@c74584a485c71519d265d641b9a41530839cd679 # test
     with:
       repository_name: 'qubership-testing-platform-tdm3'
       service_name: 'atp3-tdm-be'
