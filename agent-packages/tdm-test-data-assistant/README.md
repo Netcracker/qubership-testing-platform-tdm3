@@ -158,24 +158,28 @@ TDM3, and the request is not checked against the table.
 
 ## Commands
 
-Ten skills are meant to be typed by name, as slash commands, with explicit arguments. They are user-invoked skills, not
-prompts, so they work in every agent that installs the package. Each one is a thin frontend that runs the skill
-named below; an ordinary plain-language request still goes straight to that skill. Arguments are named, so their order
-doesn't matter; the examples use one order: `table=`, `return=`, the `Column=value` filters, then flags such as `all`.
+Fifteen skills are meant to be typed by name, as slash commands, with explicit arguments: the nine in the table below,
+and six script pilots (`/tdm-find-script`, `/tdm-insert-script`, `/tdm-list-tables-script`, `/tdm-release-script`,
+`/tdm-reserve-script`, and `/tdm-update-script`), whose arguments are on each pilot's own page. Each one is a thin
+frontend that runs the skill named below; an ordinary plain-language request still goes straight to that skill.
+Arguments are named, so their order doesn't matter; the examples use one order: `table=`, `return=`, the
+`Column=value` filters, then flags such as `all`.
 
 The slash menu shows a short argument hint next to each command. Each command also answers `help`, `--help`, `-h`,
 or `?` with its syntax and the table of its arguments, without sending any request to TDM3.
 
-OpenCode lists commands in its slash menu, not skills. This package alone gives OpenCode the skills, which the agent
-loads by name, as in `@tdm-reserve`. To get the commands in the `/` menu, install the companion package
-[tdm-test-data-assistant-opencode](../tdm-test-data-assistant-opencode/README.md) instead. Each command skill carries
-`opencode/autoinvoke: "false"`, which keeps the OpenCode agent from picking a command on its own. OpenCode shows no
-argument hint for a skill, so `help` is the way to see the arguments there.
+OpenCode lists commands in its slash menu, not skills. The package ships a command file for each of the fifteen
+commands under `.apm/prompts/`, and APM deploys those files as native commands to `.opencode/commands/`, so one
+install gives OpenCode the commands and the skills together. Each command file loads the skill of the same name and
+hands it the text after the command name. Each command skill also carries `opencode/autoinvoke: "false"`, which keeps
+the OpenCode agent from picking a command skill on its own. OpenCode shows no argument hint for a skill, so `help` is
+the way to see the arguments there.
 
-Codex starts a skill when the user types `$` and its name, or picks it from `/skills`. Each command skill carries
-`agents/openai.yaml` with `policy.allow_implicit_invocation: false`, so Codex does not start a command from the
-wording of a request. Cursor starts a skill from `/` and honors `disable-model-invocation`, so the commands need
-nothing more there.
+APM skips the command files for Codex, and Claude Code resolves a skill over a command file of the same name, so the
+files do not show up next to the skills there. Codex starts a skill when the user types `$` and its name, or picks it
+from `/skills`. Each command skill carries `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, so
+Codex does not start a command from the wording of a request. Cursor starts a skill from `/` and honors
+`disable-model-invocation`, so the commands need nothing more there.
 
 | Command                                              | Runs                                                                                    | Example                                                                      |
 |------------------------------------------------------|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
@@ -267,5 +271,14 @@ codes on that table, and drops the table at the end, also after a failure. It dr
 `DELETE` on it, and deletes it at the end, also after a failure. The exit code is 0 when every check passes and 1
 otherwise.
 
-The script refuses a `TDM3_BASE_URL` that is not on `localhost`; pass `--allow-remote` to override. It does not test the
-agent: how the agent parses a command or words a reply is checked by hand.
+[tests/check_prompts.py](tests/check_prompts.py) needs no running TDM3. It checks that the command files under
+`.apm/prompts/` and the command skills stay in sync: each command file refers to an existing skill, the
+`argument-hint` of the file matches the one of the skill, and the metadata that keeps OpenCode and Codex from
+auto-invoking a command is in place. It runs offline:
+
+```bash
+python agent-packages/tdm-test-data-assistant/tests/check_prompts.py
+```
+
+[tests/selftest.py](tests/selftest.py) refuses a `TDM3_BASE_URL` that is not on `localhost`; pass `--allow-remote` to
+override. It does not test the agent: how the agent parses a command or words a reply is checked by hand.

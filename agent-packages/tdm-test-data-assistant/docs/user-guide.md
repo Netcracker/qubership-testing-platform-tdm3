@@ -65,12 +65,10 @@ several with commas, as in `--target claude,codex`. Without `--target`, APM pick
 for example a `.claude` folder, and stops with a message when it finds none. APM saves the choice in the `targets` list
 of `apm.yml`, so you give it once.
 
-For OpenCode, install the companion package instead. It depends on this one, so one command installs both, and OpenCode
-shows the commands in its `/` menu:
-
-```bash
-apm install --target opencode Netcracker/qubership-testing-platform-tdm3/agent-packages/tdm-test-data-assistant-opencode
-```
+OpenCode shows the commands in its `/` menu too: install the same package with `--target opencode`. The package
+ships a command file for each command, and APM deploys them into `.opencode/commands/`. If you installed the
+companion package `tdm-test-data-assistant-opencode` before, remove its dependency from your `apm.yml` and
+`apm.lock.yaml` before you run the command: the package is gone from the repository, and the install stops on it.
 
 The command does four things:
 
