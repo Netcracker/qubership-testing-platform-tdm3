@@ -272,14 +272,13 @@ codes on that table, and drops the table at the end, also after a failure. It dr
 otherwise.
 
 [tests/check_prompts.py](tests/check_prompts.py) needs no running TDM3. It checks that the command files under
-`.apm/prompts/` and the command skills stay in sync: each file names an existing skill, the `argument-hint` of the
-file matches the one of the skill, and the metadata that keeps OpenCode and Codex from auto-invoking a command is in
-place. It runs offline:
+`.apm/prompts/` and the command skills stay in sync: each command file refers to an existing skill, the
+`argument-hint` of the file matches the one of the skill, and the metadata that keeps OpenCode and Codex from
+auto-invoking a command is in place. It runs offline:
 
 ```bash
 python agent-packages/tdm-test-data-assistant/tests/check_prompts.py
 ```
 
 [tests/selftest.py](tests/selftest.py) refuses a `TDM3_BASE_URL` that is not on `localhost`; pass `--allow-remote` to
-override. It does not test the
-agent: how the agent parses a command or words a reply is checked by hand.
+override. It does not test the agent: how the agent parses a command or words a reply is checked by hand.

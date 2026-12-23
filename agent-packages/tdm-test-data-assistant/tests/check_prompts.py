@@ -56,9 +56,10 @@ def frontmatter(path):
 def body_after_frontmatter(path):
     """Return the text of a markdown file after the closing `---`."""
     lines = path.read_text(encoding="utf-8").splitlines()
-    for index, line in enumerate(lines[1:], start=1):
+    tail = lines[1:]
+    for position, line in enumerate(tail, start=1):
         if line.strip() == "---":
-            return "\n".join(lines[index + 1 :])
+            return "\n".join(lines[position:])
     return ""
 
 
