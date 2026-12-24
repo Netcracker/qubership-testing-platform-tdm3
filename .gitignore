@@ -25,3 +25,8 @@ coverage
 
 # Local runtime config for agent-packages/tdm-test-data-assistant skills (see its README#configuration)
 /.tdm-assistant/
+
+# Local run artifacts
+/amplicode.xml
+/qubership-atp-tdm-backend/database/
+/qubership-atp-tdm-contract-test-pacts/console.log
