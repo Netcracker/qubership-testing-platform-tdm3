@@ -32,6 +32,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -66,6 +67,8 @@ import org.qubership.atp.tdm.exceptions.file.TdmImportExcelTestDataException;
 import org.qubership.atp.tdm.exceptions.file.TdmWriteFileException;
 import org.qubership.atp.tdm.exceptions.internal.TdmCreateTestDataTableException;
 import org.qubership.atp.tdm.exceptions.internal.TdmInsertDataException;
+import org.qubership.atp.tdm.exceptions.internal.TdmSearchColumnException;
+import org.qubership.atp.tdm.exceptions.internal.TdmSearchTableException;
 import org.qubership.atp.tdm.exceptions.internal.TdmTestDataOccupiedException;
 import org.qubership.atp.tdm.model.ColumnValues;
 import org.qubership.atp.tdm.model.DateFormatter;
@@ -391,6 +394,11 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                                       @Nullable Integer offset, @Nullable Integer limit,
                                       @Nullable List<TestDataTableFilter> filters,
                                       @Nullable TestDataTableOrder testDataTableOrder) {
+        List<String> requestedColumnNames = new ArrayList<>(getFilterColumnNames(filters));
+        if (Objects.nonNull(testDataTableOrder)) {
+            requestedColumnNames.add(testDataTableOrder.getColumnName());
+        }
+        validateColumnNames(tableName, requestedColumnNames);
         QueryInfo.Builder queryInfoBuilder = QueryInfo.newBuilder(tableName, testDataType);
         if (Objects.nonNull(offset)) {
             queryInfoBuilder.setOffset(offset);
@@ -435,6 +443,9 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                                      @Nullable List<TestDataTableFilter> filters) {
         DataUtils.checkTableName(tableName);
         columnNames.forEach(DataUtils::checkColumnName);
+        List<String> requestedColumnNames = new ArrayList<>(columnNames);
+        requestedColumnNames.addAll(getFilterColumnNames(filters));
+        validateColumnNames(tableName, requestedColumnNames);
         QueryInfo.Builder queryInfoBuilder = QueryInfo.newBuilder(tableName, columnNames, TestDataType.ALL);
         if (Objects.nonNull(filters)) {
             queryInfoBuilder.setFilters(filters);
@@ -449,6 +460,7 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
     @Override
     public TestDataTable getTestDataMultiple(@Nonnull String tableName, @Nullable List<TestDataTableFilter> filters) {
         DataUtils.checkTableName(tableName);
+        validateColumnNames(tableName, getFilterColumnNames(filters));
         QueryInfo.Builder queryInfoBuilder = QueryInfo.newBuilder(tableName, TestDataType.AVAILABLE);
         queryInfoBuilder.setLimit(1);
         if (Objects.nonNull(filters)) {
@@ -614,6 +626,9 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                           @Nonnull Map<String, String> dataForUpdate) {
         log.info("Updating rows in table with name: [{}]", tableName);
         DataUtils.checkTableName(tableName);
+        List<String> requestedColumnNames = new ArrayList<>(getFilterColumnNames(filters));
+        requestedColumnNames.addAll(dataForUpdate.keySet());
+        validateColumnNames(tableName, requestedColumnNames);
         UpdateQuery query = new UpdateQuery(tableName);
         setWhereCondition(query, filters);
         List<Object> values = new ArrayList<>();
@@ -629,6 +644,9 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                             @Nonnull Map<String, String> dataForUpdate) {
         log.info("Adding info to row in table with name: [{}]", tableName);
         DataUtils.checkTableName(tableName);
+        List<String> requestedColumnNames = new ArrayList<>(getFilterColumnNames(filters));
+        requestedColumnNames.addAll(dataForUpdate.keySet());
+        validateColumnNames(tableName, requestedColumnNames);
         UpdateQuery query = new UpdateQuery(tableName);
         setWhereCondition(query, filters);
         List<Object> values = new ArrayList<>();
@@ -729,6 +747,7 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                                                 Boolean occupied) {
         DataUtils.checkColumnName(columnName);
         DataUtils.checkTableName(tableName);
+        validateColumnNames(tableName, Collections.singletonList(columnName));
         String sanitizedTableName = esapiEncoder.encodeForSQL(oracleCodec, tableName);
         String sanitizedColumnName = esapiEncoder.encodeForSQL(oracleCodec, columnName);
 
@@ -750,6 +769,7 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
                                             String columnType, Boolean occupied) {
         DataUtils.checkColumnName(columnName);
         DataUtils.checkTableName(tableName);
+        validateColumnNames(tableName, Collections.singletonList(columnName));
         String sanitizedTableName = esapiEncoder.encodeForSQL(oracleCodec, tableName);
         String sanitizedColumnName = esapiEncoder.encodeForSQL(oracleCodec, columnName);
         try {
@@ -896,6 +916,49 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
         return jdbcTemplate.queryForList(TestDataQueries.DATA_TABLE_COLUMNS, String.class, sanitizedTableName);
     }
 
+    /**
+     * Fails the request when a column name the request supplies contains a double quote, is not a column
+     * of the storage table, or the storage table itself is not in the database: a quoted name is rejected
+     * with the check error before the existence check runs, an unknown name with the name of the rejected
+     * column and the columns the table has, a table information_schema lists no columns for — the missing
+     * one — with the table-not-found error.
+     *
+     * @param tableName - data storage table name.
+     * @param requestedColumnNames - column names the request supplies; nothing is checked when empty.
+     */
+    private void validateColumnNames(@Nonnull String tableName,
+                                     @Nullable Collection<String> requestedColumnNames) {
+        if (requestedColumnNames == null || requestedColumnNames.isEmpty()) {
+            return;
+        }
+        requestedColumnNames.forEach(DataUtils::checkColumnName);
+        List<String> tableColumns = getTableColumns(tableName);
+        if (tableColumns.isEmpty()) {
+            throw new TdmSearchTableException(tableName);
+        }
+        for (String columnName : requestedColumnNames) {
+            if (!tableColumns.contains(columnName)) {
+                throw new TdmSearchColumnException(columnName, tableName, tableColumns);
+            }
+        }
+    }
+
+    /**
+     * Collects the column names the request's filters name.
+     *
+     * @param filters - request filters; may be null.
+     * @return filter column names, without nulls; empty when no filters.
+     */
+    private static List<String> getFilterColumnNames(@Nullable List<TestDataTableFilter> filters) {
+        if (filters == null) {
+            return Collections.emptyList();
+        }
+        return filters.stream()
+                .map(TestDataTableFilter::getColumn)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
     private void recreateTable(@Nonnull String tableName, @Nonnull List<String> columns) {
         log.info("Recreate Table: [{}], columns: [{}]", tableName, columns);
         List<String> currentColumns = getTableColumns(tableName);
@@ -956,6 +1019,7 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
     public String getFirstRecordFromDataStorageTable(@Nonnull String tableName, @Nonnull String columnName) {
         DataUtils.checkColumnName(columnName);
         DataUtils.checkTableName(tableName);
+        validateColumnNames(tableName, Collections.singletonList(columnName));
         String sanitizedTableName = esapiEncoder.encodeForSQL(oracleCodec, tableName);
         String sanitizedColumnName = esapiEncoder.encodeForSQL(oracleCodec, columnName);
         return jdbcTemplate.queryForObject(format(TestDataQueries.GET_FIRST_RECORD_FROM_DATA_STORAGE_TABLE,
@@ -971,7 +1035,11 @@ public class TestDataTableRepositoryImpl implements TestDataTableRepository {
             cacheLastUsageTable.clear();
         }
         if (!cacheLastUsageTable.containsKey(tableName) || !cacheLastUsageTable.get(tableName).equals(currentDate)) {
-            Date lastUsage = catalogRepository.findByTableName(tableName).getLastUsage();
+            TestDataTableCatalog catalog = catalogRepository.findByTableName(tableName);
+            if (Objects.isNull(catalog)) {
+                throw new TdmSearchTableException(tableName);
+            }
+            Date lastUsage = catalog.getLastUsage();
             if (lastUsage == null || !simpleDateFormat.format(lastUsage).equals(currentDate)) {
                 catalogRepository.updateLastUsageByTableName(new Date(), tableName);
             }

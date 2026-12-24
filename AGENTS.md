@@ -79,6 +79,12 @@ you searched for.
    Assistant" section: what changed in the package and why, or why nothing did. Where a change is breaking, say so in
    the first line of that section.
 
+## Build and test in one Maven run
+
+Build the project and run the tests in one Maven invocation of the whole project, the way the IDE does: `mvn test`
+from the repository root, with the tests included. Do not split it into a build with `-DskipTests` followed by a
+second Maven run for the tests: the second run re-executes part of the build the first one already did.
+
 ## Commits and pull requests
 
 - Write commit messages and pull request titles in Conventional Commits format, because the repository checks them.
