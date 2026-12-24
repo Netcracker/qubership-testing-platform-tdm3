@@ -46,7 +46,7 @@ jobs:
 
       - name: Maven Docker build
         id: maven_build
-        uses: netcracker/qubership-workflow-hub/actions/maven-snapshot-deploy@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
+        uses: netcracker/qubership-workflow-hub/actions/maven-snapshot-deploy@2ce06b6025299e677e945f75bd627b13e6b82e49 # v3.2.0
         with:
           java-version: "21"
           additional-mvn-args: ${{ env.additional-mvn-args }}
@@ -118,13 +118,13 @@ jobs:
 
       - name: Metadata
         id: metadata
-        uses: netcracker/qubership-workflow-hub/actions/metadata-action@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
+        uses: netcracker/qubership-workflow-hub/actions/metadata-action@2ce06b6025299e677e945f75bd627b13e6b82e49 # v3.2.0
         with:
           default-template: '{{ref-name}}-{{timestamp}}'
 
       - name: Build and Publish Docker Image
         id: docker_build
-        uses: netcracker/qubership-workflow-hub/actions/docker-action@bea3f70f0a42c5e19af0ab3d5ea2d64b9114730c # v3.1.0
+        uses: netcracker/qubership-workflow-hub/actions/docker-action@2ce06b6025299e677e945f75bd627b13e6b82e49 # v3.2.0
         with:
           ref: ${{ github.ref }}
           dry-run: false
