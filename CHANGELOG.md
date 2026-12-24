@@ -55,6 +55,11 @@ release commit, not by when they were written.
   against the release's published sha256 during the build.
 - The transfer image's base is pinned to `alpine:3.23` instead of the floating `alpine:latest`, so its OS packages
   come from a fixed Alpine release that a scan targets reproducibly.
+- Bumped the Java dependencies the security scan flags, all within the versions Spring Boot 3.3.11 and Spring Cloud
+  2023.0.3 stay compatible with: BouncyCastle `bcprov-jdk18on`/`bcpkix-jdk18on` to 1.87, Netty (imported as
+  `netty-bom`) to 4.1.142.Final, `kafka-clients` to 3.9.2, the PostgreSQL JDBC driver to 42.7.15, `httpclient5` with
+  its `httpcore5`/`httpcore5-h2` pair to 5.6.6/5.4.4, Jackson (imported as `jackson-bom`) to 2.18.13, and `c3p0` to
+  0.14.2, which pairs with `mchange-commons-java` 0.6.1.
 
 ## [1.0.10] - 2026-09-07
 
