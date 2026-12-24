@@ -48,6 +48,14 @@ release commit, not by when they were written.
 - The distribution ZIP no longer contains `atp-tdm/resources/swagger`. It held Handlebars templates for a Swagger
   Maven plugin that the build does not use.
 
+### Security
+
+- The Docker image now installs `sops` 3.13.3 from the upstream release instead of the Alpine package, which was
+  capped at 3.11.0-r6 and carried reported vulnerabilities in its dependencies. The downloaded binary is verified
+  against the release's published sha256 during the build.
+- The transfer image's base is pinned to `alpine:3.23` instead of the floating `alpine:latest`, so its OS packages
+  come from a fixed Alpine release that a scan targets reproducibly.
+
 ## [1.0.10] - 2026-09-07
 
 ### Added
