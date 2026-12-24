@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.qubership.atp.tdm.env.configurator.model.Server;
+import org.qubership.atp.tdm.exceptions.internal.TdmSearchTableException;
 import org.qubership.atp.tdm.model.ColumnValues;
 import org.qubership.atp.tdm.model.ImportTestDataStatistic;
 import org.qubership.atp.tdm.model.table.TestDataTable;
@@ -117,6 +118,11 @@ public interface TestDataTableRepository {
 
     String getFirstRecordFromDataStorageTable(@Nonnull String tableName, @Nonnull String columnName);
 
+    /**
+     * Updates the last usage date of the table's catalog entry, at most once per day.
+     *
+     * @throws TdmSearchTableException when the catalog has no entry for {@code tableName}.
+     */
     void updateLastUsage(@Nonnull String tableName);
 
     List<String> getTablesBySystemIdAndExistingColumn(@Nonnull UUID systemId, @Nonnull UUID environmentId,

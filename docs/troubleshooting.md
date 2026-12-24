@@ -20,6 +20,8 @@ strategy for this reason: two processes must never open the same H2 file at once
 | `Environment [<name>] not found in project [<project>].`                    | No [dynamic environment](architecture.md#projects-environments-and-systems) with that name exists for the project. | Create it with `POST` to the [Dynamic Environment API](api.md#dynamic-environment-api).                               |
 | `System [<name>] already exists in environment [<env>]. Use PUT to update.` | A `POST` tried to add a system that is already registered in the environment.                                      | Use `PUT` to change its connection instead of `POST`.                                                                 |
 | `Current search Class is not allowed here <class>`                          | A cleanup configuration was saved or run with `type: CLASS`.                                                       | See [Cleanup type CLASS is rejected](#cleanup-type-class-is-rejected) below; use `type: SQL` or `type: DATE` instead. |
+| `Column with name: <name> was not found in the table [<table>]. Columns of the table: <columns>.` | The request names a column the storage table does not have, most often the same column in another case: column names match exactly, including case. | Use the spelling from the `Columns of the table:` list in the message.                                            |
+| `Table [<name>] wasn't found.`                                              | The catalog has no entry for the `TDM_<hash>` table name, typically one kept from before the table was dropped and created again. | Take the current name from the table catalog (`GET /api/tdm/tables/catalog`) and repeat the request with it.           |
 
 ## Cleanup type CLASS is rejected
 

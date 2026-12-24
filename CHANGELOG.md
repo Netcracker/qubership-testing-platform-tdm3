@@ -30,6 +30,13 @@ release commit, not by when they were written.
 
 ### Fixed
 
+- A request that names a column a test data table does not have — most often the same column in another case
+  (`status` for `Status`) — used to fail with HTTP 500 and `TdmDbExecuteQueryException: bad SQL grammar` (`TDM-2005`).
+  It now fails with `TDM-0012` and the message `Column with name: <name> was not found in the table [<table>].
+  Columns of the table: <columns>.` (#143)
+- A request that addresses a table by a name the catalog does not have — typically a `TDM_<hash>` name kept from
+  before the table was dropped and created again — used to fail with a raw `NullPointerException` in `updateLastUsage`.
+  It now fails with `TDM-0017` and `Table [<name>] wasn't found.` (#143)
 - Rows occupied through `occupy-records` and `occupy-records-full-row` were missing from the occupation statistics.
   They are now recorded the way `PUT /api/tdm/occupy` records them.
 - Swagger UI and `/v3/api-docs` returned HTTP 500 instead of the API description, because the build pulled in a

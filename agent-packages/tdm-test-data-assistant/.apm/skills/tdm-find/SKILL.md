@@ -44,9 +44,9 @@ supports equality only. For another comparison (`Contains`, a range), the user a
   `limit` 50, `occupied` as asked, and one `filters` entry per filter with `Equals`. When the title isn't in the
   catalog, say so and list the tables of the current system. Don't retry with a similar title.
 - Reuse the title-to-name mapping from a catalog response already received in this session instead of requesting the
-  catalog again. A table that was dropped and created again has a new name, so when the read answers with a raw
-  HTTP 500 whose trace says a `findByTableName` result is `null`, the name is stale: request the catalog once, and
-  repeat the read with the name found there. A second failure means the table is gone; report it.
+  catalog again. A table that was dropped and created again has a new name, so when the read answers with `TDM-0017`
+  (`Table [<name>] wasn't found.`), the name is stale: request the catalog once, and repeat the read with the name
+  found there. A second failure means the table is gone; report it.
 - With no filter, show the first rows of the table. Reading is harmless, so don't ask what the user meant.
 - Show the rows as a table: the columns of `return=` or every data column. The read comes first, because only its
   response has the table's column names. Match each `return=` name against that header exactly; a name that isn't in

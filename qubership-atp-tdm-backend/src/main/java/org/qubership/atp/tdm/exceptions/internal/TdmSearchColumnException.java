@@ -18,6 +18,8 @@ package org.qubership.atp.tdm.exceptions.internal;
 
 import static java.lang.String.format;
 
+import java.util.List;
+
 import org.qubership.atp.tdm.exceptions.TdmInternalException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -27,7 +29,14 @@ public class TdmSearchColumnException extends TdmInternalException {
 
     public static final String DEFAULT_MESSAGE = "Column with name: %s was not found.";
 
+    public static final String NOT_FOUND_IN_TABLE_MESSAGE =
+            "Column with name: %s was not found in the table [%s]. Columns of the table: %s.";
+
     public TdmSearchColumnException(String columnName) {
         super(format(DEFAULT_MESSAGE, columnName));
+    }
+
+    public TdmSearchColumnException(String columnName, String tableName, List<String> tableColumns) {
+        super(format(NOT_FOUND_IN_TABLE_MESSAGE, columnName, tableName, String.join(", ", tableColumns)));
     }
 }
