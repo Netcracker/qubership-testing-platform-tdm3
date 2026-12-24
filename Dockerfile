@@ -32,7 +32,6 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/" >/etc/apk/repo
         nss_wrapper \
         pcre2 \
         procps-ng \
-        sops \
         sysstat \
         tcpdump \
         wget \
@@ -40,6 +39,18 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/" >/etc/apk/repo
         zip \
         zlib && \
       rm -rf /var/cache/apk/*
+
+# Alpine's sops package is capped at 3.11.0-r6 and ships a binary with known
+# vulnerabilities, so the binary comes from the upstream release instead. The
+# image is built for linux/amd64 only (.github/docker-build-config.json); add
+# an arm64 asset and a per-arch checksum before adding another platform.
+ARG SOPS_VERSION=3.13.3
+ARG SOPS_AMD64_SHA256=e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+RUN curl -fsSLo /usr/bin/sops "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64" && \
+    ( echo "${SOPS_AMD64_SHA256}  /usr/bin/sops" | sha256sum -c - || \
+      { echo "checksum mismatch: expected ${SOPS_AMD64_SHA256}, got $(sha256sum /usr/bin/sops | cut -d' ' -f1)" >&2; exit 1; } ) && \
+    chmod +x /usr/bin/sops && \
+    sops --version >/dev/null
 
 COPY build-context/qubership-atp-tdm-distribution/target/ /tmp/
 
