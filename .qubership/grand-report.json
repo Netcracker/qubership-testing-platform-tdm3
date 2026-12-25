@@ -1,9 +1,24 @@
 {
-  "exclusions" : [ {
-    "t-hash" : "00000000",
-    "f-hash" : "c35c25aae59b02bc912d3ba49ba8d5efdde80c7998c4334f6aa42d75ab13fc93"
-  }, {
-    "t-hash" : "9aa032336a8e122c4aab83dad39e803a0023c1ae5de114e7114c391ec1a2c662",
-    "f-hash" : "c35c25aae59b02bc912d3ba49ba8d5efdde80c7998c4334f6aa42d75ab13fc93"
-  } ]
+  "exclusions": [
+    {
+      "t-hash": "00000000",
+      "f-hash": "24f6c514fff1dd21022c57e8d1bc6ad3ab69f8e016bce0a69954c6706c10f88f"
+    },
+    {
+      "t-hash": "0898e3e556051c3379518cb73152f89dcd7ae828dd2e098db66b1205987de83c",
+      "f-hash": "6936157c7ecee5d2576f0a1719363d1eaa63eee2edc55052c35937332ad323f3"
+    },
+    {
+      "t-hash": "00000000",
+      "f-hash": "762a402e4505cbfe79a45dc5484405645746da6038ff721496e018c928cf562d"
+    },
+    {
+      "t-hash": "00000000",
+      "f-hash": "c35c25aae59b02bc912d3ba49ba8d5efdde80c7998c4334f6aa42d75ab13fc93"
+    },
+    {
+      "t-hash": "9aa032336a8e122c4aab83dad39e803a0023c1ae5de114e7114c391ec1a2c662",
+      "f-hash": "c35c25aae59b02bc912d3ba49ba8d5efdde80c7998c4334f6aa42d75ab13fc93"
+    }
+  ]
 }

@@ -52,9 +52,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Fails when an occupy endpoint of {@link AtpActionController} stops requiring {@code occupiedBy}, or stores the
- * user name differently from the one in the request.
+ * username differently from the one in the request.
  *
- * <p>The requests send {@code occupiedBy} percent-encoded in the query string, so the user name passes through
+ * <p>The requests send {@code occupiedBy} percent-encoded in the query string, so the username passes through
  * the same URL decoding as a real call.</p>
  */
 @AutoConfigureMockMvc
@@ -190,6 +190,6 @@ class AtpActionControllerMvcTest extends AbstractTestDataTest {
 
         assertEquals(Collections.singletonList(occupiedBy), occupiedByInTable);
         assertEquals(1, statistics.size());
-        assertEquals(occupiedBy, statistics.get(0).getOccupiedBy());
+        assertEquals(occupiedBy, statistics.getFirst().getOccupiedBy());
     }
 }
