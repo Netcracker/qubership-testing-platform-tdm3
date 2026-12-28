@@ -191,7 +191,7 @@ jobs:
   run-tests:
     needs: [ docker-build ]
     if: ${{ needs.docker-build.result == 'success' }}
-    uses: netcracker/qubership-testing-platform-helm-hook-helper/.github/workflows/deploy-run-tests.yaml@4b27c18444ffaed0fb54978ecf84ebd559aa03cc # main
+    uses: netcracker/qubership-testing-platform-helm-hook-helper/.github/workflows/deploy-run-tests.yaml@77f00014496dc3649169a202bef972f7cfcdde14 # main
     with:
       repository_name: 'qubership-testing-platform-tdm3'
       service_name: 'atp3-tdm-be'
